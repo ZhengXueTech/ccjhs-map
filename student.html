@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;cursor:pointer}:focus-visible{outline:3px soli
 @media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}h1{font-size:28px}}
 #stage{height:min(500px,62vh,100vw);background:var(--sky);border:2px solid var(--ink);border-radius:var(--r);display:flex;justify-content:center;align-items:flex-end;overflow:hidden;padding:12px 6px 14px}
 #stage>div{height:100%;flex:0 1 auto;cursor:pointer}#stage svg{display:block;height:100%;width:auto;max-width:100%}
-@media(max-width:760px){#stage.two{height:min(500px,62vh,68vw)}}#stage.two>div{flex:940 1 0}#stage.two svg{width:100%}
+@media(max-width:760px){#stage.two{height:min(500px,62vh,68vw)}}#stage.two>div{flex:940 1 0}#stage.air>#stu{order:2}#stage.two svg{width:100%}
 .btns,.pills{display:flex;flex-wrap:wrap;gap:8px}.btns{margin-top:12px}
 .btn{min-height:44px;padding:6px 16px;border:2px solid var(--ink);border-radius:var(--r);background:#fff;font-weight:700}
 .go{background:var(--blue);color:#fff}.go:hover{background:var(--blue-deep)}
@@ -28,7 +28,7 @@ input{width:100%;min-height:44px;margin-top:10px;padding:9px 12px;border:1px sol
 </style></head><body>
 <main>
 <h1>中正學生換裝台</h1>
-<p class="muted">先選男生或女生，再換動作、表情、臉型、髮型和制服。點一下角色會跳；兩個一起時，點誰就換誰的裝。</p>
+<p class="muted">先選學生或充氣娃娃，再換動作、表情、臉型、髮型和制服。點一下角色會跳；兩個一起時，點誰就換誰的裝。</p>
 <div class="grid"><section>
 <div id="stage"><div id="stu"></div><div id="stu2" hidden></div></div>
 <div class="btns"><button class="btn go" id="png" hidden>下載透明圖</button><button class="btn" id="gif" hidden>下載動態圖</button><button class="btn" id="duo" aria-pressed="false">男女生一起</button><button class="btn" id="mv">先別動</button></div>
@@ -43,7 +43,7 @@ window.ST=(()=>{
 const INK='#140E12',O=11,FONT='"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif';
 const C={skin:'#FFDDBB',skin2:'#F2BE94',hair:'#2D2F3A',hair2:'#4B4F60',shirt:'#7DB6DC',shirt2:'#5B97C4',collar:'#A6D0EC',pants:'#22346B',pants2:'#182650',sock:'#FFFFFF',shoe:'#2B2E38'};
 const sign={B:'#1F6CAB',O:'#F0932B',G:'#41C463',Y:'#F4D94E'};
-const base={pose:'wave',eye:'happy',word:'科技',col:'B',face:'round',blush:'soft',hair:'tuft',hc:'K',bot:'shorts'};
+const base={pose:'wave',eye:'happy',word:'科技',col:'B',face:'round',blush:'soft',hair:'tuft',hc:'K',bot:'shorts',who:'b',tag:'中正國中'};
 const hairs={K:['#2D2F3A','#4B4F60'],D:['#4A2F27','#6E4A3E'],L:['#8A5637','#AE7650']};
 const vb=q=>q.pose==='bubble'?[-330,-10,1330,1030]:[0,-10,1000,1030];
 /* 這些動作可以寫字 */
@@ -159,17 +159,34 @@ const face=q=>{const ear=P('M296 338C262 318 240 340 244 374C248 410 276 424 304
  const b={soft:['#F9BDA0',36,22],strong:['#F4917F',42,27]}[q.blush];
  return(q.hair==='bob'||q.hair==='wavy'?'':ear+flip(ear))+`<clipPath id="${id}"><path d="${d}"/></clipPath>`+F(d,S)+`<g clip-path="url(#${id})">`+F('M722 270C708 420 622 512 490 536V600H790V270Z',C.skin2)
   +(b?[348,652].map(x=>`<ellipse cx="${x}" cy="438" rx="${b[1]}" ry="${b[2]}" fill="${b[0]}"/>`).join(''):'')+'</g>'+P(d,'')
-  +(hair[q.hair]||hair.tuft)(h)+(q.hair==='curly'?'':q.hair==='side'?`<g transform="translate(1010 14) scale(-1 1)">${shine(h2)}</g>`:shine(h2))+(eyes[q.eye]||eyes.happy)};
+  +(hair[q.hair]||hair.tuft)(h)+(q.hair==='curly'?'':q.hair==='side'?`<g transform="translate(1010 14) scale(-1 1)">${shine(h2)}</g>`:shine(h2))+(eyes[q.eye==='puff'?q.who==='b'?'puffb':'puffg':q.eye]||eyes.happy)};
 const mc=document.createElement('canvas').getContext('2d'),esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const lines=t=>{t=t.trim();if(!t)return[];const p=t.split(/\s+/);if(p.length>1)return[p[0],p.slice(1).join('')];const w=[...t];if(w.length<=4)return[t];const h=Math.ceil(w.length/2);return[w.slice(0,h).join(''),w.slice(h).join('')]};
-const words=q=>{const a=lines(q.word),dark=q.col==='B'?'#fff':'#14181F',box={sign:[500,796,300,118,66,INK],side:[233,836,320,150,92,INK],laptop:[356,774,214,92,52,INK,4],bubble:[-62,218,420,176,120,dark]}[q.pose];
+const words=q=>{if(q.pose==='banner')return tagWords(q);const a=lines(q.word),dark=q.col==='B'?'#fff':'#14181F',box={sign:[500,796,300,118,66,INK],side:[233,836,320,150,92,INK],laptop:[356,774,214,92,52,INK,4],bubble:[-62,218,420,176,120,dark]}[q.pose];
  const fit=(ts,w,z)=>{const W=()=>{mc.font=`900 ${z}px ${FONT}`;return Math.max(0,...ts.map(t=>mc.measureText(t).width))};while(z>20&&W()>w)z-=2;return z};
  if(q.pose==='book'){const w=[...q.word.replace(/\s/g,'')],h=Math.ceil(w.length/2),p=[w.slice(0,h).join(''),w.slice(h).join('')],z=fit(p,140,112);return{z,f:dark,it:[[p[0],412,776],[p[1],588,776]]}}
  if(!box)return{it:[]};const[x,y,w,one,two,f,r=0]=box,z=fit(a,w,a.length>1?two:one);return{z,f,r,it:a.map((t,i)=>[t,x,y+(i-(a.length-1)/2)*z*1.14])}};
 const text=q=>{const w=words(q);return w.it.map(([t,x,y])=>`<text x="${x}" y="${y}" font-size="${w.z}" font-weight="900" font-family='${FONT}' text-anchor="middle" dominant-baseline="central" fill="${w.f}"${w.r?` transform="rotate(${w.r} ${x} ${y})"`:''}>${esc(t)}</text>`).join('')};
 const board=q=>P('M300 692H700V898H300Z','#fff')+`<path d="M318 710H682V880H318Z" fill="none" stroke="${sign[q.col]}" stroke-width="13"/>`;
+/* ---- 中正充氣娃娃的特徵：兩款髮型、原本的臉、拿布條。體型和制服跟學生一樣 ---- */
+hair.flat=h=>P('M284 372C256 340 242 280 242 210C242 140 262 92 298 74C332 58 376 66 408 90L444 40L492 88H508L556 40L592 90C624 66 668 58 702 74C738 92 758 140 758 210C758 280 744 340 716 372C714 316 706 272 690 244Q500 206 310 244C294 272 286 316 284 372Z',h)+P('M500 92V216','',7);
+hair.curtain=h=>P('M254 262C244 130 366 62 500 62C634 62 756 130 746 262Q500 120 254 262Z',h)+P('M500 68V166','',7)
+ +P('M500 178C446 128 336 126 284 178C236 230 238 318 262 384Q284 372 298 340Q318 366 350 356C392 334 378 226 500 206Z',h)+P('M500 178C554 128 664 126 716 178C764 230 762 318 738 384C668 372 630 318 606 262Q578 212 500 206Z',h);
+/* 瀏海短髮：中分，兩邊瀏海蓋到眉毛上面 */
+hair.fringe=h=>P('M254 262C244 130 366 62 500 62C634 62 756 130 746 262Q500 120 254 262Z',h)+P('M500 68V166','',7)
+ +P('M500 166C446 120 336 122 284 178C236 230 238 318 262 384Q288 370 300 330Q318 322 328 304Q350 312 372 296Q396 306 420 288Q478 262 500 204Z',h)+P('M500 166C554 120 664 122 716 178C764 230 762 318 738 384Q712 370 700 330Q682 322 672 304Q650 312 628 296Q604 306 580 288Q522 262 500 204Z',h)
+ +P('M372 296Q404 266 418 232M328 304Q346 276 352 246M628 296Q596 266 582 232M672 304Q654 276 648 246','',7);
+back.fringe=back.curtain=([h])=>P('M262 240C226 330 228 440 250 490Q286 520 336 500H664Q714 520 750 490C772 440 774 330 738 240Z',h);
+eyes.puffb=`<g class="blink">${[412,588].map(x=>`<ellipse cx="${x}" cy="378" rx="17" ry="30" fill="${INK}"/>`).join('')}</g>`+P('M374 320Q402 284 440 314M560 314Q598 284 626 320','',12)+P('M456 438Q500 450 544 438Q536 476 500 476Q464 476 456 438Z','#D8232A',8);
+eyes.puffg=`<g class="blink">${[412,588].map(x=>`<ellipse cx="${x}" cy="382" rx="18" ry="26" fill="${INK}"/>`).join('')}</g>`+P('M396 312L434 330M566 330L604 312','',11)+P('M456 440Q500 466 544 440','',10);
+/* 布條：女生拿在畫面左邊，男生在右邊 */
+const BN={x:212,y:626,r:3},side=q=>q.who==='b';
+arm.banner=()=>limb([['M350 654Q300 704 256 690Q218 676 214 632',46,S]]);
+front.banner=q=>{const g=`<g transform="rotate(${BN.r} ${BN.x} ${BN.y})">${P(`M156 ${BN.y}H268V932H156Z`,'#D0214F')}<path d="M167 674V921H257V674" fill="none" stroke="#A81840" stroke-width="5"/></g>`+limb([['M204 612L220 609',64,S]])+P('M192 634Q195 620 207 622M215 634Q218 620 230 622','',7);return side(q)?flip(g):g};
+const tagWords=q=>{const w=[...q.tag.replace(/\s/g,'')].slice(0,6),p=Math.min(62,250/w.length),z=Math.round(p*.95),a=BN.r*Math.PI/180;
+ return{z,f:'#F6DB52',r:side(q)?-BN.r:BN.r,it:w.map((t,i)=>{const d=172+(i-(w.length-1)/2)*p,x=BN.x-Math.sin(a)*d;return[t,side(q)?1000-x:x,BN.y+Math.cos(a)*d]})}};
 function inner(q){
- const p=q.pose,L={sign:'hold',book:'hold',stand:'down',heart:'up',laptop:'up',rc:'up'}[p]||p,l=arm[L](),r=arm[{sign:'hold',book:'hold',heart:'up',laptop:'up',rc:'up',side:'up'}[p]||'down']();
+ const p=q.pose,L={sign:'hold',book:'hold',stand:'down',heart:'up',laptop:'up',rc:'up'}[p]||p,l=p==='banner'?side(q)?arm.down():arm.banner():arm[L](),r=p==='banner'?side(q)?arm.banner():arm.down():arm[{sign:'hold',book:'hold',heart:'up',laptop:'up',rc:'up',side:'up'}[p]||'down']();
  return `<g class="hb">${back[q.hair]?back[q.hair](hairs[q.hc]||hairs.K):''}</g>`+l+flip(r)+legs()+torso(q)+collar()+(front[p]?front[p](q):'')+text(q)+`<g class="hd">${face(q)}</g>`}
 const svg=(q,w)=>{q={...base,...q};return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb(q).join(' ')}"${w?` width="${w}" height="${Math.round(w*1030/vb(q)[2])}"`:''} role="img" aria-label="穿中正制服的學生"><g class="bob">${inner(q)}</g></svg>`};
 async function shot(q,w){q={...base,...q};const v=vb(q),k=w/v[2],o=document.createElement('canvas');o.width=w;o.height=Math.round(v[3]*k);
@@ -270,35 +287,40 @@ return{make,open,svgPainter,hop,fq,xz,st,pair,still}})();
 
 <script>{
 const $=i=>document.getElementById(i),hot=window.claude?.hot;
-const WHO={b:{hair:'tuft',bot:'shorts'},g:{hair:'high',bot:'skirt'}};
+const WHO={b:{bot:'shorts',tag:'生日快樂'},g:{bot:'skirt',tag:'中正國中'}};
+/* 造型：只換髮型、表情和動作，體型和制服都一樣 */
+const LOOK={'':{b:{hair:'tuft'},g:{hair:'high'},all:{eye:'happy',pose:'wave'}},air:{b:{hair:'flat'},g:{hair:'fringe'},all:{eye:'puff',pose:'banner',hc:'K'}}};
+const fresh=w=>({...s,...WHO[w],...LOOK[s.kind][w],who:w});
 /* 八大領域：點一下，動作、字、顏色一起換 */
 const AREA={語文:['laptop','B'],數學:['side','G'],自然:['book','G'],社會:['side','O'],藝術:['book','O'],綜合:['bubble','Y'],健體:['bubble','G'],科技:['sign','B']};
-const O={who:['先選一個',{b:'男生',g:'女生'}],area:['八大領域（一次換好）',Object.fromEntries(Object.keys(AREA).map(t=>[t,t]))],pose:['動作',{wave:'揮手',point:'指方向',thumb:'比讚',ok:'OK',heart:'比愛心',sign:'舉牌子',side:'扶看板',book:'翻書',laptop:'用筆電',bubble:'指對話框',rc:'拿遙控器',stand:'站好'}],eye:['表情',{happy:'開心',wow:'驚訝',work:'認真',laugh:'大笑',wink:'眨眼',star:'期待',shy:'害羞',think:'疑惑',sad:'難過',angry:'生氣',sleepy:'想睡'}],
+const O={kind:['造型（一次換好）',{'':'學生',air:'充氣娃娃'}],who:['先選一個',{b:'男生',g:'女生'}],area:['八大領域（一次換好）',Object.fromEntries(Object.keys(AREA).map(t=>[t,t]))],pose:['動作',{banner:'拿布條',wave:'揮手',point:'指方向',thumb:'比讚',ok:'OK',heart:'比愛心',sign:'舉牌子',side:'扶看板',book:'翻書',laptop:'用筆電',bubble:'指對話框',rc:'拿遙控器',stand:'站好'}],tag:['布條上的字',Object.fromEntries(['中正國中','生日快樂','新年快樂','歡迎光臨','恭喜得獎','校慶快樂','加油'].map(t=>[t,t]))],eye:['表情',{puff:'原型臉',happy:'開心',wow:'驚訝',work:'認真',laugh:'大笑',wink:'眨眼',star:'期待',shy:'害羞',think:'疑惑',sad:'難過',angry:'生氣',sleepy:'想睡'}],
  face:['臉型',{round:'圓臉',oval:'鵝蛋臉',square:'方臉',chubby:'肉肉臉'}],blush:['腮紅',{'':'沒有',soft:'淡淡的',strong:'明顯'}],
- hair:['髮型',{tuft:'翹髮',buzz:'平頭',side:'旁分',middle:'中分',curly:'捲髮',high:'馬尾',twin:'雙馬尾',pony:'側馬尾',buns:'丸子頭',bob:'鮑伯頭',wavy:'長髮'}],hc:['髮色',{K:'黑',D:'深棕',L:'淺棕'}],bot:['制服',{shorts:'短褲',skirt:'裙子',long:'長褲'}],
+ hair:['髮型',{flat:'刺刺平頭',fringe:'瀏海短髮',curtain:'中分短髮',tuft:'翹髮',buzz:'平頭',side:'旁分',middle:'中分',curly:'捲髮',high:'馬尾',twin:'雙馬尾',pony:'側馬尾',buns:'丸子頭',bob:'鮑伯頭',wavy:'長髮'}],hc:['髮色',{K:'黑',D:'深棕',L:'淺棕'}],bot:['制服',{shorts:'短褲',skirt:'裙子',long:'長褲'}],
  word:['要寫的字',Object.fromEntries(['科技','語文','數學','自然','社會','藝術','綜合','健體','得分後 先回半場'].map(t=>[t,t]))],col:['牌子、書的顏色',{B:'藍',O:'橘',G:'綠',Y:'黃'}]};
 /* P 放男生、女生各自的造型，s 是現在正在換的那一個 */
-let s={...ST.base,who:'b'},P={b:s},duo=false,move=!matchMedia('(prefers-reduced-motion:reduce)').matches;
+let s={...ST.base,who:'b',kind:'',tag:WHO.b.tag},P={b:s},duo=false,move=!matchMedia('(prefers-reduced-motion:reduce)').matches;
 $('opts').innerHTML=Object.entries(O).map(([k,[n,v]])=>`<fieldset id="f-${k}"><legend>${n}</legend><div class="pills">${Object.entries(v).map(([a,b])=>`<button data-k="${k}" data-v="${a}">${k==='col'||k==='hc'?`<i style="background:${k==='hc'?ST.hairs[a][0]:ST.sign[a]}"></i>`:''}${b}</button>`).join('')}</div></fieldset>`).join('');
 const V={b:$('stu'),g:$('stu2')},L={b:ST.live(V.b,()=>move),g:ST.live(V.g,()=>move)};
 const boxOf=q=>q.pose==='bubble'?[-330,-10,1290,1010]:[20,-10,940,1010];
-const pick=w=>{if(P.b&&P.g)s=P[w];else{s={...s,...WHO[w],who:w};P={[w]:s}}};
+const pick=w=>{if(P.b&&P.g)s=P[w];else{s=fresh(w);P={[w]:s}}};
 const draw=()=>{for(const w in V){const q=P[w],on=duo||s.who===w;V[w].hidden=!on;if(!on||!q)continue;L[w].set(q);const g=V[w].firstElementChild,v=boxOf(q);V[w].style.flexGrow=duo?v[2]:'';if(duo){g.setAttribute('viewBox',v.join(' '));g.setAttribute('preserveAspectRatio','xMidYMax meet')}}
- $('f-word').hidden=$('f-col').hidden=!ST.says.includes(s.pose);$('f-who').firstElementChild.textContent=duo?'現在換誰的裝':'先選一個';
+ $('f-tag').hidden=s.pose!=='banner';$('f-word').hidden=$('f-col').hidden=!ST.says.includes(s.pose);$('f-who').firstElementChild.textContent=duo?'現在換誰的裝':'先選一個';
  document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==='area'?s.word===b.dataset.v&&s.pose===AREA[b.dataset.v][0]:s[b.dataset.k]===b.dataset.v));
- $('stage').className=duo?'two':'';$('duo').textContent=duo?'只留一個':'男女生一起';$('mv').textContent=move?'先別動':'動起來'};
+ $('stage').className=(duo?'two':'')+(s.kind?' air':'');$('duo').textContent=duo?'只留一個':'男女生一起';$('mv').textContent=move?'先別動':'動起來'};
 for(const w in V)V[w].addEventListener('click',()=>{if(duo&&s.who!==w){pick(w);draw()}});
-const boot=d=>{if(d?.P){P=d.P;s=P[d.who];duo=!!d.duo}else if(d?.s){s={...s,...d.s};P={[s.who]:s}}draw()};
-$('opts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='who')pick(b.dataset.v);else s[b.dataset.k]=b.dataset.v;if(b.dataset.k==='area'){const[p,c]=AREA[s.area];Object.assign(s,{pose:p,col:c,word:s.area})}draw()};
-$('duo').onclick=()=>{duo=!duo;if(duo){const o=s.who==='b'?'g':'b';P[o]=P[o]||{...s,...WHO[o],who:o}}draw()};$('mv').onclick=()=>{move=!move;draw()};
+const boot=d=>{if(d?.P){P=d.P;for(const w in P){P[w]={...ST.base,tag:WHO[w].tag,...P[w]};P[w].kind=P[w].kind||''}s=P[d.who];duo=!!d.duo}else if(d?.s){s={...s,...d.s};P={[s.who]:s}}draw()};
+$('opts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;if(b.dataset.k==='kind')for(const w in P)Object.assign(P[w],LOOK[b.dataset.v].all,LOOK[b.dataset.v][w],{kind:b.dataset.v});else if(b.dataset.k==='who')pick(b.dataset.v);else s[b.dataset.k]=b.dataset.v;if(b.dataset.k==='area'){const[p,c]=AREA[s.area];Object.assign(s,{pose:p,col:c,word:s.area})}draw()};
+$('duo').onclick=()=>{duo=!duo;if(duo){const o=s.who==='b'?'g':'b';P[o]=P[o]||fresh(o)}draw()};$('mv').onclick=()=>{move=!move;draw()};
 hot?.snapshot?.(()=>({P,who:s.who,duo}));hot?.ready?hot.ready(boot):boot();
-const name=()=>duo?'中正學生_男女生':'中正學生';
+const name=()=>(s.kind?'中正充氣娃娃':'中正學生')+(duo?'_男女生':'');
+/* 由左到右：學生是男生、女生；充氣娃娃跟照片一樣，女生在左 */
+const row=()=>s.kind?[P.g,P.b]:[P.b,P.g];
 /* 透明圖：兩個人併成一張，腳底對齊 */
-const both=async()=>{const k=1.4,B=[P.b,P.g].map(boxOf),o=document.createElement('canvas');o.width=Math.round((B[0][2]+B[1][2])*k);o.height=Math.round(1010*k);let x=0;for(const[i,q]of[P.b,P.g].entries()){const v=ST.vb({...ST.base,...q}),b=B[i],c=await ST.shot(q,Math.round(v[2]*k));o.getContext('2d').drawImage(c,(b[0]-v[0])*k,(b[1]-v[1])*k,b[2]*k,b[3]*k,x,0,b[2]*k,b[3]*k);x+=b[2]*k}return o};
+const both=async()=>{const k=1.4,R=row(),B=R.map(boxOf),o=document.createElement('canvas');o.width=Math.round((B[0][2]+B[1][2])*k);o.height=Math.round(1010*k);let x=0;for(const[i,q]of R.entries()){const v=ST.vb({...ST.base,...q}),b=B[i],c=await ST.shot(q,Math.round(v[2]*k));o.getContext('2d').drawImage(c,(b[0]-v[0])*k,(b[1]-v[1])*k,b[2]*k,b[3]*k,x,0,b[2]*k,b[3]*k);x+=b[2]*k}return o};
 const d={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
 {$('png').hidden=$('gif').hidden=false;
- /* 動態圖：動作寫在 doll-gif.js；男女生一起時兩個一起錄，女生晚半拍才不會像同一個人 */
+ /* 動態圖：動作寫在 doll-gif.js；男女生一起時兩個一起錄，右邊那個晚半拍才不會像同一個人 */
  $('gif').onclick=()=>DollGif.open({acts:()=>[['loop','現在的動作'],['jump','跳一下']],file:n=>`${name()}_${n}.gif`,save:(b,n)=>d.save({filename:n,data:b}),
-  source:async a=>{if(!duo)return DollGif.st(s,a);const m=DollGif.st(P.b,a),f=DollGif.st(P.g,a),late=a==='jump'?.3:f.dur/2;return DollGif.pair(m,boxOf(P.b),{...f,paint:(g,t,v)=>f.paint(g,(t-late+f.dur)%f.dur,v)},boxOf(P.g))}});
+  source:async a=>{if(!duo)return DollGif.st(s,a);const[x,y]=row(),m=DollGif.st(x,a),f=DollGif.st(y,a),late=a==='jump'?.3:f.dur/2;return DollGif.pair(m,boxOf(x),{...f,paint:(g,t,v)=>f.paint(g,(t-late+f.dur)%f.dur,v)},boxOf(y))}});
  $('png').onclick=async()=>{try{const c=await(duo?both():ST.shot(s,1600)),b=await new Promise(r=>c.toBlob(r,'image/png'));await d.save({filename:name()+'.png',data:b});$('msg').textContent='已存成透明圖。'}catch{$('msg').textContent='沒有存成功，請再按一次。'}}}
 }</script></body></html>
