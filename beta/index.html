@@ -93,7 +93,7 @@ select{font:inherit;color:var(--ink);background:var(--chip);border:1px solid var
 #ver{position:absolute;right:16px;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-family:var(--mono);font-size:11px;color:var(--muted)}
 @media (max-height:520px){ #floors{top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));right:8px;transform:none;flex-direction:row;padding:3px} #floors button{padding:5px 7px;font-size:13px;min-width:34px}
   #dock{max-height:calc(100% - 70px);width:min(300px,46%);left:8px;bottom:8px} #card{padding:10px;gap:6px} #card h2{font-size:17px} #card .long{display:none} #brand span{display:none} #ver{display:none} #top{top:6px;left:8px;right:8px} #notice{top:52px} }
-@media (max-width:640px){ #brand span{display:none} #dock{max-height:40%} #ver{display:none}
+@media (max-width:640px){ #top{gap:8px} #brand b{font-size:12px;letter-spacing:.02em;white-space:nowrap} #searchWrap{flex-basis:100%;max-width:none} #brand span{display:none} #dock{max-height:40%} #ver{display:none}
   #floors{top:112px;bottom:auto;transform:none;padding:3px} #floors button{padding:5px 6px;font-size:13px;min-width:36px} #card .long{display:none} #card h2{font-size:18px} }
 
 /* 走走看（小人＋搖桿） */
@@ -185,7 +185,7 @@ body.sat #ver{right:8px;padding:1px 6px;border-radius:5px;color:#33424f;backgrou
 <div id="labels"></div>
 
 <div id="top">
-  <div id="brand" class="panel"><b>CAMPUS 3D v1.52 外賓版</b><span>新北市立中正國中・115 學年度教室位置</span></div>
+  <div id="brand" class="panel"><b>CAMPUS 3D v1.53 外賓版</b><span>新北市立中正國中・115 學年度教室位置</span></div>
   <button id="walkBtn" class="panel" title="用小人在校園裡走走看">走走看</button>
   <div id="searchWrap">
     <input id="q" type="search" autocomplete="off" placeholder="找地點：學務處、科技中心、圖書室、健康中心…" aria-label="搜尋教室或地點">
@@ -207,8 +207,8 @@ body.sat #ver{right:8px;padding:1px 6px;border-radius:5px;color:#33424f;backgrou
   <section><h3>畫質</h3><div class="seg" id="gearQ"><button data-q="high">高</button><button data-q="std">標準</button><button data-q="low">省電</button></div>
     <p class="hint">手機預設「標準」。走走看太卡會自動降一級；自己選過就不再自動調。</p></section>
   <section><h3>走走看的人物</h3><div class="seg" id="gearG"><button data-g="b">👦 男生</button><button data-g="g">👧 女生</button></div></section>
-  <section><h3>校外街區</h3><div class="seg" id="gearOut"><button data-s="city">立體街區</button><button data-s="sat">航照圖</button><button data-s="off">不顯示</button></div>
-    <p class="hint">立體街區為示意：房子高度多為估計。航照圖在「省電」畫質和平視走路時不顯示。</p></section>
+  <section><h3>校外街區</h3><div class="seg" id="gearOut"><button data-s="city">立體街區</button><button data-s="off">不顯示</button></div>
+    <p class="hint">立體街區為示意：房子高度多為估計。手機會卡時可以改成「不顯示」。</p></section>
   <section><button class="btn ghost" id="gearTips">操作說明</button></section>
   <details id="gearAdv"><summary>進階模式</summary>
     <a class="adv" id="advQuick" target="_blank" rel="noopener"><b>建立活動（不用登入）</b><span>給所有同仁：選地點、填日期，馬上拿到活動代碼、介紹頁和 QR Code</span></a>
@@ -219,7 +219,7 @@ body.sat #ver{right:8px;padding:1px 6px;border-radius:5px;color:#33424f;backgrou
     <p class="hint soon">校內模式（用學校帳號看完整教室名稱）、管理入口：籌備中。</p>
   </details>
 </div></div>
-<div id="ver">CAMPUS 3D v1.52 外賓版・資料 115.08.19</div>
+<div id="ver">CAMPUS 3D v1.53 外賓版・資料 115.08.19</div>
 
 <script>/* Three.js r128（MIT License）內嵌 */
 /**
@@ -488,7 +488,7 @@ const FLOORNAME=l=>l===0?'B1':l+'F';
 /* ---------- 解析資料 → 格子清單 ---------- */
 const FLOORS=gridToFloors(CSV_TEXT, Object.fromEntries(BUILDINGS.filter(b=>b.b1codes).map(b=>[b.name+(b.part||''),true])));
 BUILDINGS.forEach(b=>{ b.floors=FLOORS[b.name+(b.part||'')]||{1:['（表格缺這一棟）']}; });
-document.getElementById('ver').textContent='CAMPUS 3D v1.52 外賓版・'+DATA_SOURCE+(IS_BETA?'・測試版':'');
+document.getElementById('ver').textContent='CAMPUS 3D v1.53 外賓版・'+DATA_SOURCE+(IS_BETA?'・測試版':'');
 window.__campus={get goal(){return goal;},get cells(){return cells;}};
 const cells=[];           // 所有格子
 BUILDINGS.forEach((b,bi)=>{
@@ -820,7 +820,10 @@ const HALO=(()=>{ const K=4, X0=-130, Z0=-95, W=260, D=180, mk=()=>{ const c=doc
 
 /* v1.47 校外航照底圖。SAT_GEO：模型 (x,z) 公尺 → Web Mercator 第 19 級像素：X=a*x-b*z+c、Y=b*x+a*z+d */
 const SAT_GEO={a:3.03034,b:-1.79279,c:112391130.9,d:57484152.3};
-var OUTM=(()=>{ let p='', s=''; try{ p=String((BOOT&&BOOT.p&&BOOT.p.out)||new URLSearchParams(location.search).get('out')||''); s=localStorage.getItem('campus3d.out')||''; }catch(e){} const ok=v=>/^(city|sat|off)$/.test(v); return ok(p)?p:ok(s)?s:'city'; })();
+var OUTM=(()=>{ let p='', s=''; try{ p=String((BOOT&&BOOT.p&&BOOT.p.out)||new URLSearchParams(location.search).get('out')||''); s=localStorage.getItem('campus3d.out')||''; }catch(e){} const ok=v=>/^(city|off)$/.test(v); return ok(p)?p:ok(s)?s:'city'; })();
+/* v1.53 手機直放：樓層按鈕排在搜尋框下面 */
+function floorsPlace(){ const f=document.getElementById('floors'), s=document.getElementById('searchWrap'); if(!f||!s) return; const r=s.getBoundingClientRect(), p=f.offsetParent; f.style.top=innerWidth<=640&&innerHeight>520&&r.height&&p?Math.round(r.bottom-p.getBoundingClientRect().top+10)+'px':''; }
+addEventListener('resize',floorsPlace); setTimeout(floorsPlace,0); setTimeout(floorsPlace,1500); try{ document.fonts.ready.then(floorsPlace); }catch(e){}
 function outShow(){ SAT.on=OUTM==='sat'; SAT.show(); CITY.show(); }
 function outSet(m){ OUTM=m; if(m==='sat'&&SAT.state==='fail') SAT.state='none'; if(m==='city'&&CITY.state==='fail') CITY.state='none'; try{ localStorage.setItem('campus3d.out',m); }catch(e){} outShow(); }
 const SAT=(()=>{ const URL0='https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/', R=330, G=SAT_GEO, sc=Math.hypot(G.a,G.b);
